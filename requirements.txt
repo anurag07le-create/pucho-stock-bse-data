@@ -3,3 +3,4 @@ bsedata
 yfinance
 mftool
 beautifulsoup4
+gunicorn
