@@ -51,10 +51,6 @@ def get_mftool_instance():
 def health():
     return jsonify({"status": "ok", "time": datetime.datetime.now().isoformat()})
 
-@app.route('/health')
-def health():
-    return jsonify({"status": "ok", "time": datetime.datetime.now().isoformat()})
-
 def get_bse_data(symbol):
     try:
         # bsedata works best with Scrip Codes (numeric)
