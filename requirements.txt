@@ -1,0 +1,5 @@
+flask
+bsedata
+yfinance
+mftool
+beautifulsoup4

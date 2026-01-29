@@ -1,0 +1,487 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>BSE Live Stock Tracker</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;600;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --primary: #6366f1;
+            --primary-dark: #4f46e5;
+            --bg: #0f172a;
+            --card-bg: #1e293b;
+            --text-main: #f8fafc;
+            --text-muted: #94a3b8;
+            --success: #10b981;
+            --danger: #ef4444;
+            --transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Outfit', sans-serif;
+        }
+
+        body {
+            background-color: var(--bg);
+            color: var(--text-main);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            background-image:
+                radial-gradient(at 0% 0%, rgba(99, 102, 241, 0.15) 0px, transparent 50%),
+                radial-gradient(at 100% 0%, rgba(168, 85, 247, 0.15) 0px, transparent 50%);
+        }
+
+        .container {
+            width: 100%;
+            max-width: 480px;
+            padding: 2rem;
+        }
+
+        .card {
+            background: var(--card-bg);
+            border-radius: 24px;
+            padding: 2.5rem;
+            box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.5);
+            border: 1px solid rgba(255, 255, 255, 0.05);
+            backdrop-filter: blur(10px);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 4px;
+            background: linear-gradient(90deg, var(--primary), #a855f7);
+        }
+
+        h1 {
+            font-size: 1.75rem;
+            font-weight: 700;
+            text-align: center;
+            margin-bottom: 2rem;
+            background: linear-gradient(to right, #fff, #94a3b8);
+            background-clip: text;
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .search-box {
+            position: relative;
+            margin-bottom: 2rem;
+        }
+
+        .type-toggle {
+            display: flex;
+            background: rgba(15, 23, 42, 0.5);
+            padding: 0.25rem;
+            border-radius: 12px;
+            margin-bottom: 1.5rem;
+            border: 1px solid rgba(255, 255, 255, 0.05);
+        }
+
+        .toggle-btn {
+            flex: 1;
+            padding: 0.75rem;
+            border-radius: 10px;
+            border: none;
+            background: transparent;
+            color: var(--text-muted);
+            font-weight: 600;
+            cursor: pointer;
+            transition: var(--transition);
+            margin-top: 0;
+            /* Override generic button margin */
+        }
+
+        .toggle-btn.active {
+            background: rgba(255, 255, 255, 0.1);
+            color: white;
+            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
+        }
+
+        .toggle-btn:hover:not(.active) {
+            color: white;
+        }
+
+        input {
+            width: 100%;
+            background: rgba(15, 23, 42, 0.5);
+            border: 2px solid rgba(255, 255, 255, 0.05);
+            padding: 1rem 1.25rem;
+            border-radius: 12px;
+            color: white;
+            font-size: 1.1rem;
+            outline: none;
+            transition: var(--transition);
+        }
+
+        input:focus {
+            border-color: var(--primary);
+            box-shadow: 0 0 0 4px rgba(99, 102, 241, 0.1);
+        }
+
+        button {
+            width: 100%;
+            background: linear-gradient(135deg, var(--primary), var(--primary-dark));
+            color: white;
+            border: none;
+            padding: 1rem;
+            border-radius: 12px;
+            font-size: 1.1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: var(--transition);
+            margin-top: 1rem;
+        }
+
+        button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 20px -10px rgba(99, 102, 241, 0.5);
+        }
+
+        button:active {
+            transform: translateY(0);
+        }
+
+        .result-area {
+            margin-top: 2rem;
+            display: none;
+            animation: fadeIn 0.5s ease-out;
+        }
+
+        .stock-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            margin-bottom: 1rem;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+            padding-bottom: 1rem;
+        }
+
+        .stock-symbol {
+            font-size: 0.9rem;
+            color: var(--text-muted);
+            letter-spacing: 1px;
+            text-transform: uppercase;
+        }
+
+        .stock-name {
+            font-size: 1.25rem;
+            font-weight: 600;
+            margin-top: 0.25rem;
+        }
+
+        .price-container {
+            text-align: center;
+            margin: 1.5rem 0;
+        }
+
+        .current-price {
+            font-size: 3rem;
+            font-weight: 700;
+            line-height: 1;
+        }
+
+        .price-currency {
+            font-size: 1.5rem;
+            vertical-align: top;
+            opacity: 0.7;
+        }
+
+        .change-pill {
+            display: inline-flex;
+            align-items: center;
+            padding: 0.5rem 1rem;
+            border-radius: 50px;
+            font-weight: 600;
+            font-size: 0.9rem;
+            margin-top: 1rem;
+            background: rgba(255, 255, 255, 0.05);
+        }
+
+        .change-pill.positive {
+            color: var(--success);
+            background: rgba(16, 185, 129, 0.1);
+        }
+
+        .change-pill.negative {
+            color: var(--danger);
+            background: rgba(239, 68, 68, 0.1);
+        }
+
+        .meta-info {
+            display: flex;
+            justify-content: space-between;
+            color: var(--text-muted);
+            font-size: 0.85rem;
+            margin-top: 1.5rem;
+        }
+
+        .loading {
+            display: flex;
+            justify-content: center;
+            margin: 2rem 0;
+            display: none;
+        }
+
+        .spinner {
+            width: 40px;
+            height: 40px;
+            border: 3px solid rgba(255, 255, 255, 0.1);
+            border-radius: 50%;
+            border-top-color: var(--primary);
+            animation: spin 1s linear infinite;
+        }
+
+        .error-msg {
+            color: var(--danger);
+            background: rgba(239, 68, 68, 0.1);
+            padding: 1rem;
+            border-radius: 12px;
+            text-align: center;
+            margin-top: 1rem;
+            display: none;
+            border: 1px solid rgba(239, 68, 68, 0.2);
+        }
+
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+                transform: translateY(10px);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        @keyframes spin {
+            to {
+                transform: rotate(360deg);
+            }
+        }
+
+        .search-item {
+            padding: 1rem;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+            cursor: pointer;
+            transition: var(--transition);
+        }
+
+        .search-item:last-child {
+            border-bottom: none;
+        }
+
+        .search-item:hover {
+            background: rgba(255, 255, 255, 0.05);
+            padding-left: 1.25rem;
+        }
+
+        .search-item-name {
+            font-weight: 600;
+            display: block;
+            margin-bottom: 0.25rem;
+        }
+
+        .search-item-code {
+            font-size: 0.8rem;
+            color: var(--text-muted);
+        }
+    </style>
+</head>
+
+<body>
+
+    <div class="container">
+        <div class="card">
+            <h1>BSE Live Tracker</h1>
+
+            <div class="type-toggle">
+                <button class="toggle-btn active" onclick="setSearchType('stock')" id="btn-stock">Stocks</button>
+                <button class="toggle-btn" onclick="setSearchType('mf')" id="btn-mf">Mutual Funds</button>
+            </div>
+
+            <div class="search-box">
+                <input type="text" id="symbolInput" placeholder="Enter Symbol (e.g., MRF, 500325)" autocomplete="off">
+                <button onclick="getStockPrice()">Get Price</button>
+            </div>
+
+            <div class="loading" id="loadingSpinner">
+                <div class="spinner"></div>
+            </div>
+
+            <div class="error-msg" id="errorMsg"></div>
+
+            <div id="searchResults"
+                style="display: none; margin-top: 1rem; max-height: 300px; overflow-y: auto; background: rgba(0,0,0,0.2); border-radius: 12px; border: 1px solid rgba(255,255,255,0.05);">
+                <!-- Search results will appear here -->
+            </div>
+
+            <div class="result-area" id="resultArea">
+                <div class="stock-header">
+                    <div>
+                        <div class="stock-symbol" id="displaySymbol">CODE: 000000</div>
+                        <div class="stock-name" id="displayName">Company Name</div>
+                    </div>
+                </div>
+
+                <div class="price-container">
+                    <div class="current-price">
+                        <span class="price-currency">₹</span>
+                        <span id="displayPrice">0,000.00</span>
+                    </div>
+                    <div class="change-pill" id="displayChange">
+                        0.00%
+                    </div>
+                </div>
+
+                <div class="meta-info">
+                    <div>
+                        <span>Source: </span>
+                        <span id="displaySource"
+                            style="color: var(--primary); font-weight: 600; text-transform: uppercase;">--</span>
+                    </div>
+                    <div>
+                        <span>Last Updated</span>
+                        <span id="displayTime">-- -- --</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        let searchType = 'stock';
+
+        function setSearchType(type) {
+            searchType = type;
+            document.getElementById('btn-stock').classList.toggle('active', type === 'stock');
+            document.getElementById('btn-mf').classList.toggle('active', type === 'mf');
+
+            const input = document.getElementById('symbolInput');
+            if (type === 'stock') {
+                input.placeholder = "Enter Symbol (e.g., MRF, 500325)";
+            } else {
+                input.placeholder = "Enter MF Name (e.g., Axis Bluechip)";
+            }
+            document.getElementById('resultArea').style.display = 'none';
+        }
+
+
+        function selectMfScheme(code) {
+            document.getElementById('symbolInput').value = code;
+            document.getElementById('searchResults').style.display = 'none';
+            getStockPrice(); // Now fetch price directly with code
+        }
+
+        async function getStockPrice() {
+            const symbol = document.getElementById('symbolInput').value.trim();
+            const resultArea = document.getElementById('resultArea');
+            const searchResults = document.getElementById('searchResults');
+            const loadingSpinner = document.getElementById('loadingSpinner');
+            const errorMsg = document.getElementById('errorMsg');
+
+            if (!symbol) return;
+
+            // Reset UI
+            resultArea.style.display = 'none';
+            searchResults.style.display = 'none';
+            searchResults.innerHTML = ''; // Clear previous results
+            errorMsg.style.display = 'none';
+            loadingSpinner.style.display = 'flex';
+
+            try {
+                // If we are in MF mode AND it's not a numeric code (likely a keyword), try search first
+                if (searchType === 'mf' && !/^\d+$/.test(symbol)) {
+                    // Try to search
+                    const searchResp = await fetch(`/api/mf/search/${symbol}`);
+                    const results = await searchResp.json();
+
+                    if (searchResp.ok && Array.isArray(results) && results.length > 0) {
+                        // We found multiple matches, show them
+                        loadingSpinner.style.display = 'none';
+                        searchResults.style.display = 'block';
+
+                        results.forEach(item => {
+                            const div = document.createElement('div');
+                            div.className = 'search-item';
+                            div.onclick = () => selectMfScheme(item.code);
+                            div.innerHTML = `
+                                <span class="search-item-name">${item.name}</span>
+                                <span class="search-item-code">Code: ${item.code}</span>
+                            `;
+                            searchResults.appendChild(div);
+                        });
+                        return; // Stop here, let user select
+                    }
+                    // If no results or error, fall through to try direct fetch (though unlikely to work if text)
+                    // Or if it was empty, we can just error out or try direct match logic if we kept it
+                }
+
+                // Normal Flow (Stock or MF Code)
+                const endpoint = searchType === 'stock' ? `/api/stock/${symbol}` : `/api/mf/${symbol}`;
+                const response = await fetch(endpoint);
+                const data = await response.json();
+
+                if (response.ok) {
+                    document.getElementById('displaySymbol').textContent = data.symbol;
+                    document.getElementById('displayName').textContent = data.name;
+                    document.getElementById('displayPrice').textContent = data.price;
+                    document.getElementById('displayTime').textContent = data.updatedOn;
+                    document.getElementById('displaySource').textContent = data.source;
+
+                    const changeVal = parseFloat(data.change);
+                    const changeEl = document.getElementById('displayChange');
+
+                    if (changeVal > 0) {
+                        changeEl.className = 'change-pill positive';
+                        changeEl.textContent = `+${data.change}%`;
+                    } else if (changeVal < 0) {
+                        changeEl.className = 'change-pill negative';
+                        changeEl.textContent = `${data.change}%`;
+                    } else {
+                        changeEl.className = 'change-pill';
+                        changeEl.textContent = `${data.change}%`;
+                    }
+
+                    resultArea.style.display = 'block';
+                } else {
+                    errorMsg.textContent = data.error || 'Failed to fetch data';
+                    errorMsg.style.display = 'block';
+                }
+            } catch (err) {
+                console.error(err);
+                errorMsg.textContent = 'Network error or server unavailable';
+                errorMsg.style.display = 'block';
+            } finally {
+                // If we didn't return early for search results
+                if (searchResults.style.display === 'none') {
+                    loadingSpinner.style.display = 'none';
+                }
+            }
+        }
+
+        // Trigger search on Enter key
+        document.getElementById('symbolInput').addEventListener('keypress', function (e) {
+            if (e.key === 'Enter') {
+                getStockPrice();
+            }
+        });
+    </script>
+</body>
+
+</html>
